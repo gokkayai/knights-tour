@@ -30,7 +30,7 @@ python -m pytest -q
 - [x] 7. Benchmark CLI
 - [x] 8. Experiments and figures
 - [x] 9. FastAPI and bounded events
-- [ ] 10. Interactive playback
+- [x] 10. Interactive playback
 - [ ] 11. Strategy comparison
 - [ ] 12. Report and learning notes
 - [ ] 13. Final quality assurance
@@ -71,3 +71,10 @@ Each solver has a 1 s default deadline and 10,000-node cap. The API accepts
 up to 24×24, three seconds, one million nodes and 10,000 events per solver.
 Recording adds overhead. Benchmarks omit it. A truncated event list is a
 prefix only and leaves the final status, path and metrics available.
+
+Open http://127.0.0.1:8000/ after launching the API. The initial solution
+is paused. Pick a square, set the strategy and press Run search. Search
+steps shows candidate degrees, branches and undos. The slider and arrows
+work in either mode. To run the optional browser check with Google Chrome
+installed, use `python -m pip install -e '.[browser]'` then
+`python tests/browser_check.py` with local port 18764 free.

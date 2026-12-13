@@ -1,6 +1,8 @@
+from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from knights_tour.events import Recorder
@@ -70,3 +72,6 @@ def single(request: Single):
 @app.post("/api/compare")
 def compare(request: Comparison):
     return [run(request, algorithm) for algorithm in request.algorithms]
+
+
+app.mount("/", StaticFiles(directory=Path(__file__).resolve().parents[1] / "frontend", html=True))

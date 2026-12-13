@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Knight’s Tour · Search visualizer</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="brand"><span class="horse" aria-hidden="true">♞</span>Knight’s Tour</div>
+  <nav aria-label="Workspace"><button id="visual" aria-pressed="true">Visualizer</button></nav>
+  <button id="help"><span class="info" aria-hidden="true">i</span> How it works</button>
+</div></header>
+<main class="wrap">
+  <section id="workspace">
+    <div class="boardTop">
+      <div class="tabs" aria-label="Playback mode">
+        <button id="solution" aria-pressed="true">Solution</button>
+        <button id="search" aria-pressed="false">Search steps</button>
+      </div>
+      <span id="depth"></span>
+    </div>
+    <div id="board" class="board" aria-label="Choose a starting square"></div>
+    <div id="legend"></div>
+    <div id="description" role="status"></div>
+    <div id="transport">
+      <input id="seek" type="range" min="0" max="0" value="0" aria-label="Playback position">
+      <div class="playbar">
+        <button id="back" aria-label="Step backward" title="Step backward">❮</button>
+        <button id="play" aria-label="Play">▶</button>
+        <button id="next" aria-label="Step forward" title="Step forward">❯</button>
+        <output id="counter"></output>
+        <label class="speed">Speed
+          <select id="speed"><option>0.5×</option><option selected>1×</option><option>2×</option><option>5×</option><option>10×</option><option>30×</option></select>
+        </label>
+      </div>
+    </div>
+  </section>
+  <aside>
+    <form id="config" class="panel">
+      <div class="line"><h2>Search setup</h2><button id="reset" type="button">↺ &nbsp;Reset</button></div>
+      <div id="strategy">
+        <label>Algorithm<select id="algorithm">
+          <option value="dfs">Baseline DFS</option><option value="greedy">Greedy Warnsdorff</option>
+          <option value="rwb" selected>Restricted Warnsdorff</option><option value="full">Full Warnsdorff DFS</option>
+        </select></label>
+        <p id="explain"></p>
+      </div>
+      <div class="fields">
+        <label>Rows<input type="number" id="rows" value="8" min="1" max="24" required></label>
+        <label>Columns<input type="number" id="cols" value="8" min="1" max="24" required></label>
+        <label>Start<output id="start"></output></label>
+      </div>
+      <p class="hint">Click a square to set the start.</p>
+      <details>
+        <summary>Limits &amp; tie-breaking</summary>
+        <div class="fields">
+          <label>Nodes<input id="nodes" type="number" min="1" max="1000000" required value="10000"></label>
+          <label>Seconds<input id="seconds" type="number" min="0.001" max="3" step="0.001" required value="1"></label>
+          <label>Seed<input id="seed" placeholder="Fixed" type="number" min="-2147483648" max="2147483647"></label>
+        </div>
+        <p class="hint">Blank uses fixed ties. DFS always uses fixed order.</p>
+      </details>
+      <button id="run" class="primary"><span aria-hidden="true">▶</span> Run search</button>
+      <p id="error" role="alert"></p>
+    </form>
+    <section class="panel" id="metrics">
+      <div class="line"><h2>Final metrics</h2><span id="status"></span></div>
+      <dl id="values"></dl>
+      <p id="meaning"></p>
+    </section>
+  </aside>
+</main>
+<dialog id="guide">
+  <button class="close" aria-label="Close">✕</button>
+  <h2>How it works</h2>
+  <p>A knight moves two squares along one axis and one along the other. An open tour visits each square once. The last square can be anywhere.</p>
+  <p>The initial board shows a paused solution. Choose a start by clicking a square. Coordinates are (row, column), counting from zero at the top left. Run a search, then use the arrows or scrubber to inspect each step.</p>
+  <p>Solution shows only a validated tour. Search steps shows the recorded search, including dead ends. An onward degree counts unvisited moves from a candidate. The smallest degree marks a constrained choice. A ring marks a retained minimum and a dashed outline marks a discarded move.</p>
+  <p>Final metrics cover the whole run even if playback is paused. Search recordings stop at 5,000 events. Timing includes recording overhead.</p>
+</dialog>
+</body></html>

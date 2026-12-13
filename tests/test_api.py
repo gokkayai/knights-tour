@@ -47,3 +47,8 @@ def test_limits_and_compare():
                                  dict(node_limit=0), dict(unknown=1)])
 def test_bad_request(bad):
     assert client.post("/api/solve", json=case | bad).status_code == 422
+
+def test_visualizer_assets():
+    assert 'id="board"' in client.get("/").text
+    for asset in ["app.js", "board.js", "style.css"]:
+        assert client.get("/" + asset).status_code == 200

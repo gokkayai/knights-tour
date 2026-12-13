@@ -21,7 +21,7 @@ python -m pytest -q
 ## Milestones
 
 - [x] 0. Repository setup and research plan
-- [ ] 1. Board and independent validator
+- [x] 1. Board and independent validator
 - [ ] 2. Baseline DFS and metrics
 - [ ] 3. Greedy Warnsdorff
 - [ ] 4. Restricted Warnsdorff backtracking

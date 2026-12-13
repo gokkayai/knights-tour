@@ -46,3 +46,24 @@ Greedy stops at its first trap without undoing visits. Each of at most
 N steps scores and sorts at most eight moves, so time and space are O(N).
 A local minimum need not lead to a solution. Even equal degrees can lead
 to different outcomes, and greedy cannot revisit the decision.
+
+## Restricted Warnsdorff backtracking (RWB)
+
+This descriptive label makes no priority claim. Keep the entire first
+degree group, including zero. The stack can try a sibling only from that
+group, even when every retained branch fails. This deletes paths and loses
+the completeness guarantee. A zero can finish a tour or immediately trap it.
+No further lookahead or fallback occurs.
+
+A decision has at least one candidate. Retained counts children kept over
+all decisions, so its mean divides by decisions (zero when absent). Branching
+counts decisions retaining multiple choices. Ties count scored decisions
+with multiple minima. Discarded counts higher degrees removed by RWB.
+Alternative ties count visits after the first child of an RWB decision.
+Baseline does no scoring, so its tie count is zero by convention.
+
+Screening every parity-compatible start on square sizes 5 through 10 with
+fixed ties and a 20,000-node RWB cap on greedy failures found a recovery
+on 5×5 from (0,2). RWB solved in 40 visits with 15 undos. No restricted
+exhaustion on those screened greedy failures supplied a second counterexample.
+Revisit the question on narrow boards after generalization.

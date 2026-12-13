@@ -8,10 +8,9 @@ from time import perf_counter_ns
 from ..board import Board, Square
 from ..metrics import Metrics, Result, Status
 from ..validation import valid_tour
+from .heuristics import greedy, ranked, restricted
 
-from .heuristics import greedy
-
-ALGORITHMS = ("dfs", "greedy")
+ALGORITHMS = ("dfs", "greedy", "rwb")
 
 
 def solve(rows: int, start: Square = (0, 0), *, algorithm: str = "dfs", seed: int | None = None,
@@ -46,11 +45,11 @@ def solve(rows: int, start: Square = (0, 0), *, algorithm: str = "dfs", seed: in
 def _search(board: Board, start: Square, metrics: Metrics,
             node_limit: int | None, deadline: float | None,
             algorithm: str = "dfs", rng: Random | None = None) -> Status:
-    stack: list[Iterator[Square]] = [iter([start])]
+    stack: list[Iterator[tuple[int, Square]]] = [enumerate([start])]
     while stack:
         if deadline is not None and perf_counter_ns() >= deadline:
             return Status.BUDGET_EXCEEDED
-        square = next(stack[-1], None)
+        index, square = next(stack[-1], (0, None))
         if square is None:
             stack.pop()
             if board.path:
@@ -60,6 +59,8 @@ def _search(board: Board, start: Square, metrics: Metrics,
         if node_limit is not None and metrics.nodes >= node_limit:
             return Status.BUDGET_EXCEEDED
 
+        if index and algorithm == "rwb":
+            metrics.alternative_ties += 1
         board.visit(square)
         metrics.nodes += 1
         metrics.max_depth = max(metrics.max_depth, len(board.path))
@@ -67,9 +68,17 @@ def _search(board: Board, start: Square, metrics: Metrics,
             return Status.SOLVED
         candidates = board.candidates()
         metrics.candidates += len(candidates)
-        if algorithm == "greedy":
-            if not candidates:
-                return Status.EXHAUSTED
-            candidates = greedy(board, candidates, metrics, rng)
-        stack.append(iter(candidates))
+        if not candidates and algorithm == "greedy":
+            return Status.EXHAUSTED
+        if candidates:
+            if algorithm != "dfs":
+                scores = ranked(board, candidates, metrics, rng)
+                if algorithm == "greedy":
+                    candidates = greedy(scores)
+                elif algorithm == "rwb":
+                    candidates = restricted(scores, metrics)
+            metrics.decisions += 1
+            metrics.retained += len(candidates)
+            metrics.branching += int(len(candidates) > 1)
+        stack.append(enumerate(candidates))
     return Status.EXHAUSTED

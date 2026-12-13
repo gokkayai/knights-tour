@@ -12,9 +12,17 @@ def ranked(board: Board, candidates: list[Square], metrics: Metrics,
     if rng is not None:
         rng.shuffle(scores)
     scores.sort(key=lambda pair: pair[0])
+    if len(scores) >= 2 and scores[0][0] == scores[1][0]:
+        metrics.ties += 1
     return scores
 
 
-def greedy(board: Board, candidates: list[Square], metrics: Metrics,
-           rng: Random | None) -> list[Square]:
-    return [ranked(board, candidates, metrics, rng)[0][1]]
+def greedy(scores: list[tuple[int, Square]]) -> list[Square]:
+    return [scores[0][1]]
+
+
+def restricted(scores: list[tuple[int, Square]], metrics: Metrics) -> list[Square]:
+    minimum = scores[0][0]
+    kept = [square for degree, square in scores if degree == minimum]
+    metrics.discarded += len(scores) - len(kept)
+    return kept

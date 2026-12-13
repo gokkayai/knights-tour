@@ -17,8 +17,18 @@ class Metrics:
     backtracks: int = 0
     candidates: int = 0
     degree_evaluations: int = 0
+    ties: int = 0
+    branching: int = 0
+    discarded: int = 0
+    alternative_ties: int = 0
+    retained: int = 0
+    decisions: int = 0
     max_depth: int = 0
     elapsed_ns: int = 0
+
+    @property
+    def mean_retained(self) -> float:
+        return self.retained / self.decisions if self.decisions else 0.0
 
     @property
     def max_path_length(self) -> int:

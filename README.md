@@ -24,7 +24,7 @@ python -m pytest -q
 - [x] 1. Board and independent validator
 - [x] 2. Baseline DFS and metrics
 - [x] 3. Greedy Warnsdorff
-- [ ] 4. Restricted Warnsdorff backtracking
+- [x] 4. Restricted Warnsdorff backtracking
 - [ ] 5. Full heuristic DFS
 - [ ] 6. Rectangular boards
 - [ ] 7. Benchmark CLI

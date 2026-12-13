@@ -14,7 +14,7 @@ From the repository root with Python 3.11 or newer, run
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e '.[test]'
+python -m pip install -e '.[test,analysis]'
 python -m pytest -q
 ```
 
@@ -28,7 +28,7 @@ python -m pytest -q
 - [x] 5. Full heuristic DFS
 - [x] 6. Rectangular boards
 - [x] 7. Benchmark CLI
-- [ ] 8. Experiments and figures
+- [x] 8. Experiments and figures
 - [ ] 9. FastAPI and bounded events
 - [ ] 10. Interactive playback
 - [ ] 11. Strategy comparison
@@ -51,3 +51,12 @@ solver. The default cap is 1,000 visits. Output overwrites runs.csv and
 metadata.json in the selected directory. Each row is an attempt. Seeds
 are pairing labels for fixed-order DFS. A false valid flag on an unsuccessful
 run means there was no certificate. See [metric definitions](docs/algorithms.md).
+
+## Reproducing the study
+
+Install with `python -m pip install -e '.[test,analysis]'` for the full suite.
+Run `python -m experiments.study` then `python -m experiments.analyze`.
+Fresh outputs go to runs/study. See the [archived measurements](results/README.md).
+At 10,000 visits restricted search solved 352/458 starts and full ordered
+search solved 315/458. On the five-board sweep, full search overtook
+restricted search as the cap increased.

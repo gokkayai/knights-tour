@@ -1,0 +1,81 @@
+{
+  "python": "3.14.10",
+  "os": "Linux-7.3.8-200.fc44.x86_64-x86_64-with-glibc2.43",
+  "cpu": "AMD Ryzen 7 5700U with Radeon Graphics",
+  "packages": {
+    "knights-tour": "0.1.0",
+    "pytest": "9.2.0",
+    "pandas": "3.1.2",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5"
+  },
+  "git": "8c5c6642a201458dd3192014605cd8b3bf524971",
+  "tracked_changes": false,
+  "config": {
+    "preset": "quick",
+    "algorithms": [
+      "dfs",
+      "greedy",
+      "rwb",
+      "full"
+    ],
+    "boards": [
+      [
+        3,
+        8
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        5,
+        5
+      ],
+      [
+        3,
+        12
+      ],
+      [
+        4,
+        9
+      ],
+      [
+        6,
+        6
+      ],
+      [
+        7,
+        7
+      ],
+      [
+        4,
+        16
+      ],
+      [
+        8,
+        8
+      ],
+      [
+        10,
+        10
+      ]
+    ],
+    "starts": [
+      [
+        0,
+        0
+      ]
+    ],
+    "all_starts": true,
+    "seeds": [
+      null
+    ],
+    "nodes": [
+      10000
+    ],
+    "seconds": null,
+    "reps": 3,
+    "out": "results/main"
+  }
+}

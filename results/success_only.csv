@@ -1,0 +1,5 @@
+algorithm,attempts,solved,success,cap_rate,ms_q1,ms_median,ms_q3,nodes_q1,nodes_median,nodes_q3,backtracks_q1,backtracks_median,backtracks_q3,coverage_pct_q1,coverage_pct_median,coverage_pct_q3
+rwb,352,352,1,0,0.14431525,0.274384,0.46358575,36,64,100,0,0,0,100,100,100
+full,315,315,1,0,0.137322,0.263954,0.449833,36,64,100,0,0,0,100,100,100
+greedy,282,282,1,0,0.13711475,0.259226,0.43845375,36,64,100,0,0,0,100,100,100
+dfs,16,16,1,0,1.0842912,2.7527325,7.2998005,664.75,1652.5,4377.75,640.75,1628.5,4353.5,100,100,100

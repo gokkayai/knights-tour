@@ -31,7 +31,7 @@ python -m pytest -q
 - [x] 8. Experiments and figures
 - [x] 9. FastAPI and bounded events
 - [x] 10. Interactive playback
-- [ ] 11. Strategy comparison
+- [x] 11. Strategy comparison
 - [ ] 12. Report and learning notes
 - [ ] 13. Final quality assurance
 
@@ -78,3 +78,8 @@ steps shows candidate degrees, branches and undos. The slider and arrows
 work in either mode. To run the optional browser check with Google Chrome
 installed, use `python -m pip install -e '.[browser]'` then
 `python tests/browser_check.py` with local port 18764 free.
+
+Compare runs all four strategies on the current board. Change the selection
+and rerun to compare a subset. Choose an algorithm name for individual
+playback and the reason it stopped. Side by side synchronizes two recordings
+by event index, which differs from elapsed time and node count.

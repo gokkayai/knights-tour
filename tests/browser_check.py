@@ -48,6 +48,20 @@ def check(page):
     assert page.evaluate("document.body.scrollWidth <= innerWidth")
     page.wait_for_timeout(300)
     page.screenshot(path="runs/mobile.png", full_page=True)
+    page.click("#compare")
+    page.wait_for_selector("tbody button")
+    assert page.locator("tbody tr").count() == 4
+    page.locator("tbody button").nth(1).click()
+    assert page.inner_text("#status") == "Exhausted"
+    page.click("#pairToggle")
+    page.locator("#pairStep").press("End")
+    assert page.locator("#pair .current").count() == 2
+    assert page.evaluate("document.body.scrollWidth <= innerWidth")
+    page.set_viewport_size({"width":1366,"height":850})
+    page.wait_for_timeout(300)
+    page.screenshot(path="runs/compare.png", full_page=True)
+    page.click("#visual")
+    assert not page.is_visible("#comparison")
 
 
 if __name__ == "__main__":

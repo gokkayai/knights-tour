@@ -13,6 +13,7 @@ const number = value => value.toLocaleString("en-US");
 const time = m => (m.elapsed_ns / 1e6).toFixed(3) + " ms";
 let start = [3,3], rows = 8, cols = 8, result, draw;
 let mode = "solution", step = 0, timer, request;
+let comparing = false;
 
 function explain(r) {
   if (r.status === "BUDGET_EXCEEDED") return "A search limit stopped this run. Existence remains open.";
@@ -105,6 +106,8 @@ function reset() {
   $("run").disabled = false;
   $("error").textContent = "";
   result = null;
+  document.querySelector("table").hidden = $("pair").hidden = $("pairToggle").hidden = true;
+  $("context").textContent = "Select strategies below and run the comparison from the same start.";
   if ($("rows").validity.valid && $("cols").validity.valid) {
     rows = +$("rows").value;
     cols = +$("cols").value;
@@ -124,15 +127,25 @@ function settings() {
 
 async function submit(preview = false) {
   reset();
+  const algorithms = [...$("choices").querySelectorAll(":checked")].map(box => box.value);
+  if (comparing && algorithms.length < 2) {
+    $("error").textContent = "Select at least two strategies.";
+    return;
+  }
   const controller = request = new AbortController();
   $("run").disabled = true;
   try {
-    const response = await fetch("/api/solve", {method:"POST", signal:controller.signal,
+    const selection = comparing ? {algorithms} : {algorithm:$("algorithm").value};
+    const response = await fetch(comparing ? "/api/compare" : "/api/solve", {method:"POST", signal:controller.signal,
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({...settings(), algorithm:$("algorithm").value, record:true})});
+      body:JSON.stringify({...settings(), ...selection, record:true})});
     if (!response.ok) throw new Error("Check the dimensions and limits, then try again.");
     const data = await response.json();
     if (controller.signal.aborted) return;
+    if (comparing) {
+      displayComparison(data);
+      return;
+    }
     result = data;
     metrics(result);
     setMode(result.path.length ? mode : "search", preview ? 18 : 0);
@@ -155,4 +168,84 @@ $("seek").oninput = () => {stop(); show(+$("seek").value);};
 for (const key of ["solution","search"]) $(key).onclick = () => setMode(key);
 $("help").onclick = () => $("guide").showModal();
 $("guide").querySelector("button").onclick = () => $("guide").close();
+for (const [key, name] of Object.entries(names)) {
+  $("choices").insertAdjacentHTML("beforeend",
+    `<label><input type="checkbox" checked value="${key}"> ${name}</label>`);
+}
+
+function switchView(compare) {
+  comparing = compare;
+  $("visual").setAttribute("aria-pressed", !compare);
+  $("compare").setAttribute("aria-pressed", compare);
+  $("comparison").hidden = $("choices").hidden = !compare;
+  $("strategy").hidden = compare;
+  $("run").textContent = compare ? "Run comparison" : "Run search";
+  if (compare && $("config").reportValidity()) submit();
+  else reset();
+}
+
+function displayComparison(data) {
+  const body = document.querySelector("tbody");
+  body.replaceChildren();
+  document.querySelector("table").hidden = $("pairToggle").hidden = false;
+  $("context").textContent = `${rows} × ${cols} from (${start}) · ${number(settings().node_limit)} nodes or ${settings().time_limit} s each. Select a name to inspect its run below. Times include recording.`;
+  for (const run of data) {
+    const tr = body.insertRow();
+    const m = run.metrics;
+    tr.innerHTML = `<td><button>${names[run.algorithm]}</button></td>
+      <td><span class="badge" data-state="${run.status}">${labels[run.status]}</span></td>
+      <td>${time(m)}</td><td>${number(m.nodes)}</td><td>${number(m.backtracks)}</td>
+      <td>${m.max_depth}</td><td>${m.coverage_pct.toFixed(1)}%</td>`;
+    tr.querySelector("button").onclick = () => {
+      for (const row of body.rows) row.classList.toggle("selected", row === tr);
+      result = run;
+      $("algorithm").value = run.algorithm;
+      metrics(run);
+      setMode(run.path.length ? "solution" : "search", run.path.length || 1);
+    };
+  }
+  const buttons = body.querySelectorAll("button");
+  const selected = data.findIndex(run => run.algorithm === $("algorithm").value);
+  buttons[Math.max(0,selected)].click();
+  setupPair(data);
+}
+
+function setupPair(data) {
+  const a = buildBoard($("boardA"), rows, cols);
+  const b = buildBoard($("boardB"), rows, cols);
+  const slider = $("pairStep");
+  const selectors = [$("left"), $("right")];
+  const render = () => {
+    const runs = selectors.map(select => data[+select.value]);
+    slider.max = Math.max(...runs.map(run => run.events.length));
+    const n = +slider.value;
+    $("pairCount").textContent = `${n} / ${slider.max}`;
+    runs.forEach((run,i) => {
+      const count = Math.min(n,run.events.length);
+      const {path,branches} = frame(run.events,count);
+      (i ? b : a)(count ? path : [start],run.events[count-1],branches);
+    });
+  };
+  selectors.forEach((select,i) => {
+    select.replaceChildren(...data.map((r,j) => new Option(names[r.algorithm] + (r.truncated ? " (partial)" : ""),j)));
+    select.value = data.length - 2 + i;
+    select.onchange = () => {
+      const other = selectors[1-i];
+      if (select.value === other.value) other.value = (+select.value+1) % data.length;
+      render();
+    };
+  });
+  slider.value = 1;
+  slider.oninput = render;
+  $("pairToggle").textContent = "Side by side";
+  $("pairToggle").onclick = () => {
+    stop();
+    $("pair").hidden = !$("pair").hidden;
+    $("pairToggle").textContent = $("pair").hidden ? "Side by side" : "Hide boards";
+    render();
+  };
+}
+
+$("compare").onclick = () => switchView(true);
+$("visual").onclick = () => switchView(false);
 submit(true);

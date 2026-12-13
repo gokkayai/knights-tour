@@ -10,10 +10,30 @@
 <body>
 <header><div class="wrap top">
   <div class="brand"><span class="horse" aria-hidden="true">♞</span>Knight’s Tour</div>
-  <nav aria-label="Workspace"><button id="visual" aria-pressed="true">Visualizer</button></nav>
+  <nav aria-label="Workspace"><button id="visual" aria-pressed="true">Visualizer</button>
+    <button id="compare" aria-pressed="false">Compare</button></nav>
   <button id="help"><span class="info" aria-hidden="true">i</span> How it works</button>
 </div></header>
 <main class="wrap">
+  <section id="comparison" class="panel" hidden>
+    <div class="line"><h2>Strategy comparison</h2><button id="pairToggle" hidden>Side by side</button></div>
+    <p id="context"></p>
+    <div class="scroll"><table hidden>
+      <thead><tr><th>Algorithm</th><th>Status</th><th>Runtime</th><th>Nodes</th><th>Backtracks</th>
+        <th>Max depth</th><th>Coverage</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <div id="pair" hidden>
+      <div class="twins">
+        <div><select id="left" aria-label="Left algorithm"></select><div class="board" id="boardA"></div></div>
+        <div><select id="right" aria-label="Right algorithm"></select><div class="board" id="boardB"></div></div>
+      </div>
+      <label>Recorded search events <output id="pairCount"></output>
+        <input id="pairStep" type="range" min="0" value="0">
+      </label>
+      <p>Drag to advance both by event count. A shorter recording holds its last frame. Each recording stops at 5,000 events.</p>
+    </div>
+  </section>
   <section id="workspace">
     <div class="boardTop">
       <div class="tabs" aria-label="Playback mode">
@@ -48,6 +68,7 @@
         </select></label>
         <p id="explain"></p>
       </div>
+      <fieldset id="choices" hidden><legend>Compare at least two</legend></fieldset>
       <div class="fields">
         <label>Rows<input type="number" id="rows" value="8" min="1" max="24" required></label>
         <label>Columns<input type="number" id="cols" value="8" min="1" max="24" required></label>

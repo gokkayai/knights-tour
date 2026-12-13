@@ -85,3 +85,18 @@ given enough time and nodes. Reordering cannot invalidate this argument.
 
 These are worst-case upper bounds for the implementations, with bounded
 degree. RWB may branch repeatedly even though it removes candidates.
+
+## Rectangles and colour
+
+Use `solve(3, (0, 3), cols=8, algorithm="full")` for three rows and eight
+columns. Omit cols for a square. Every move changes the parity of row + column,
+so the graph is bipartite. On even area the two colour classes have equal
+size and the ends must be opposite colours. On odd area both dimensions
+are odd. Even sums outnumber odd sums by one, so both endpoints must have
+even sums. Passing this check does not imply existence (consider 2×3).
+The solvers never call parity_possible.
+
+On 3×8 from (0,3), RWB exhausts after 210 visits and reaches depth 22.
+Full ordered DFS solves in 5,960 visits. After (0,3), (1,1), (2,3) the
+solution uses (0,2) with degree 3. RWB allows only (1,5) with degree 2
+there. This regression case demonstrates actual loss of completeness.

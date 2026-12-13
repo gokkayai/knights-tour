@@ -8,10 +8,11 @@ OFFSETS = (
 
 
 class Board:
-    def __init__(self, rows: int):
-        if type(rows) is not int or rows < 1:
+    def __init__(self, rows: int, cols: int | None = None):
+        cols = rows if cols is None else cols
+        if any(type(n) is not int or n < 1 for n in (rows, cols)):
             raise ValueError("Expected a positive integer size")
-        self.rows = self.cols = rows
+        self.rows, self.cols = rows, cols
         self.path: list[Square] = []
         self.visited: set[Square] = set()
         self.neighbours = {

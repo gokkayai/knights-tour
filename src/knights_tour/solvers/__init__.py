@@ -13,7 +13,8 @@ from .heuristics import greedy, ranked, restricted
 ALGORITHMS = ("dfs", "greedy", "rwb", "full")
 
 
-def solve(rows: int, start: Square = (0, 0), *, algorithm: str = "dfs", seed: int | None = None,
+def solve(rows: int, start: Square = (0, 0), *, cols: int | None = None,
+          algorithm: str = "dfs", seed: int | None = None,
           node_limit: int | None = 10_000, time_limit: float | None = None) -> Result:
     """Search with optional limits on entered nodes and seconds."""
     if (algorithm not in ALGORITHMS
@@ -23,7 +24,7 @@ def solve(rows: int, start: Square = (0, 0), *, algorithm: str = "dfs", seed: in
                                            or not isfinite(time_limit) or time_limit <= 0)):
         return Result(Status.INVALID_INPUT)
     try:
-        board = Board(rows)
+        board = Board(rows, cols)
     except ValueError:
         return Result(Status.INVALID_INPUT)
     if not board.contains(start):
@@ -36,7 +37,7 @@ def solve(rows: int, start: Square = (0, 0), *, algorithm: str = "dfs", seed: in
     status = _search(board, start, metrics, node_limit, deadline, algorithm, rng)
     metrics.elapsed_ns = perf_counter_ns() - began
     if status == Status.SOLVED:
-        if not valid_tour(rows, start, board.path):
+        if not valid_tour(rows, start, board.path, cols=cols):
             raise RuntimeError("Search returned an invalid tour")
         return Result(status, metrics, board.path)
     return Result(status, metrics)

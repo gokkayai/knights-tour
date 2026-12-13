@@ -26,7 +26,7 @@ python -m pytest -q
 - [x] 3. Greedy Warnsdorff
 - [x] 4. Restricted Warnsdorff backtracking
 - [x] 5. Full heuristic DFS
-- [ ] 6. Rectangular boards
+- [x] 6. Rectangular boards
 - [ ] 7. Benchmark CLI
 - [ ] 8. Experiments and figures
 - [ ] 9. FastAPI and bounded events

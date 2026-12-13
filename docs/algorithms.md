@@ -36,6 +36,7 @@ For N squares, each path has at most N levels with at most eight choices
 per level. O(8^N) is a loose time bound. Visited squares usually reduce
 branching and finding a first solution can end traversal early. Adjacency,
 stack, path and visited set take O(N) space assuming constant-time set access.
+
 ## Greedy Warnsdorff
 
 Score every candidate once (one degree evaluation), then take only the
@@ -66,7 +67,7 @@ Screening every parity-compatible start on square sizes 5 through 10 with
 fixed ties and a 20,000-node RWB cap on greedy failures found a recovery
 on 5×5 from (0,2). RWB solved in 40 visits with 15 undos. No restricted
 exhaustion on those screened greedy failures supplied a second counterexample.
-Revisit the question on narrow boards after generalization.
+The rectangular screen below found the missing counterexample.
 
 ## Full Warnsdorff-guided DFS
 

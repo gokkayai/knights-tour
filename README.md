@@ -1,39 +1,116 @@
 # Knight’s Tour
 
-An open knight’s tour visits every square exactly once by legal knight moves.
-It can finish anywhere. How does restricting backtracking to equally ranked
-candidates affect search effort and success on these Hamiltonian path problems?
+How does restricting backtracking to moves tied for the smallest onward
+degree affect search effort and success? This Python project compares
+four ways to find an open knight’s tour, a path that visits every square
+exactly once by legal knight moves. It includes a local interactive
+visualizer and a reproducible study across square and rectangular boards.
 
-Compare fixed-order DFS, greedy Warnsdorff, restricted minimum-degree
-backtracking and full degree-ordered DFS. See the [research plan](docs/research_plan.md).
+[Research report](docs/research_report.md) · [Learning notes](docs/learning_notes.md) ·
+[Research plan](docs/research_plan.md) · [Data and figures](results/README.md)
 
-## Installation and tests
+![A paused validated tour in the visualizer](docs/visualizer.png)
 
-From the repository root with Python 3.11 or newer, run
+## What changed when backtracking was restricted?
+
+At 10,000 visits per search, restricted backtracking recovered 70 of 176
+greedy failures. It found 41 tours that full ordered DFS missed within the
+cap, and missed four that full DFS found. On the 311 shared successes
+they both visited a median of 64 nodes.
+
+| Key | Policy | Complete without limits | Solved / 458 | Median visits | Median ms |
+|---|---|---|---:|---:|---:|
+| dfs | Try all moves in fixed order | Yes | 16 | 10,000 | 17.107 |
+| greedy | Take the first minimum, never undo | No | 282 | 42 | 0.164 |
+| rwb | Backtrack only among tied minima | No | 352 | 100 | 0.371 |
+| full | Try all moves in ascending degree order | Yes | 315 | 100 | 0.449 |
+
+The [main comparison](results/overall.csv) includes failures. The figures
+below use different samples. The budget sweep holds 173 starts fixed
+across three caps. Full DFS overtakes restricted search on that subset.
+Only complete exhaustion by dfs or full proves impossibility.
+
+![Success across ten boards](results/figures/success.png)
+![Budget sweep on five boards](results/figures/budgets.png)
+
+## Install on Fedora Linux
+
+Use Python 3.11 or newer. If needed, install Git and Python with
+`sudo dnf install git python3 python3-pip`. From a new working directory,
 
 ```bash
+git clone https://github.com/gokkayai/knights-tour.git
+cd knights-tour
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e '.[test,analysis,web]'
 python -m pytest -q
 ```
 
-## Milestones
+Use the repository root for all commands. Activate the environment in
+each new shell. The core itself uses only the Python standard library.
 
-- [x] 0. Repository setup and research plan
-- [x] 1. Board and independent validator
-- [x] 2. Baseline DFS and metrics
-- [x] 3. Greedy Warnsdorff
-- [x] 4. Restricted Warnsdorff backtracking
-- [x] 5. Full heuristic DFS
-- [x] 6. Rectangular boards
-- [x] 7. Benchmark CLI
-- [x] 8. Experiments and figures
-- [x] 9. FastAPI and bounded events
-- [x] 10. Interactive playback
-- [x] 11. Strategy comparison
-- [ ] 12. Report and learning notes
-- [ ] 13. Final quality assurance
+## Run all four solvers
+
+```bash
+python - <<'PY'
+from knights_tour.solvers import ALGORITHMS, solve
+
+for name in ALGORITHMS:
+    run = solve(3, (0, 3), cols=8, algorithm=name, node_limit=10_000)
+    print(name, run.status, run.metrics.nodes, run.path)
+PY
+```
+
+Coordinates are zero-based (row, column). Omit cols for a square.
+Try 5×5 from (0,2) for greedy failure and recovery by RWB. On 3×8
+from (0,3), RWB exhausts all its options but full DFS finds a tour.
+See the [algorithm and metric definitions](docs/algorithms.md).
+
+## Launch the visualizer
+
+```bash
+python -m uvicorn backend.app:app
+```
+
+Open [the visualizer](http://127.0.0.1:8000/) or [interactive API docs](http://127.0.0.1:8000/docs).
+Choose a start, set the strategy and press **Run search**. Inspect the
+numbered solution or switch to **Search steps** for degrees and backtracks.
+Use **Compare** for the same start and budgets, select an algorithm name
+to inspect its run, or scrub two recordings together with **Side by side**.
+The boards synchronize by event count. A recording can stop at 5,000
+events while the solver continues. The API accepts boards up to 24×24,
+three seconds and one million visits per solver. Recording affects timing.
+
+For the optional browser smoke test, install Google Chrome, leave port
+18764 free and run
+
+```bash
+python -m pip install -e '.[browser]'
+python tests/browser_check.py
+```
+
+## Reproduce the study
+
+```bash
+python -m experiments.study
+python -m experiments.analyze
+```
+
+Fresh measurements, summaries and figures go to `runs/study/`. Rerunning
+overwrites that directory's study files. To replot only the archived
+measurements in a separate directory, run
+
+```bash
+mkdir -p runs/archive
+cp -r results/{pilot,main,budget,deep,ties,wall} runs/archive/
+python -m experiments.analyze runs/archive
+```
+
+The measured solver revision was `8c5c664`. Later changes add optional
+event recording. Compare statuses and node counts for fixed budgets.
+Timings and deadline outcomes depend on the machine. Each experiment
+includes metadata and one row per attempt, including failures.
 
 ## Benchmark CLI
 
@@ -52,34 +129,37 @@ metadata.json in the selected directory. Each row is an attempt. Seeds
 are pairing labels for fixed-order DFS. A false valid flag on an unsuccessful
 run means there was no certificate. See [metric definitions](docs/algorithms.md).
 
-## Reproducing the study
 
-Install with `python -m pip install -e '.[test,analysis,web]'` for the full suite.
-Run `python -m experiments.study` then `python -m experiments.analyze`.
-Fresh outputs go to runs/study. See the [archived measurements](results/README.md).
-At 10,000 visits restricted search solved 352/458 starts and full ordered
-search solved 315/458. On the five-board sweep, full search overtook
-restricted search as the cap increased.
+## Repository guide
 
-## Local API
+- `src/knights_tour/` contains the graph, traversal, ranking policies, metrics and validator.
+- `backend/` serves FastAPI and the plain HTML, CSS and JavaScript in `frontend/`.
+- `experiments/` contains the CLI, study design, pandas analysis and matplotlib figures.
+- `results/` contains the measurements, paired comparisons, summaries and figures.
+- `tests/` includes regression cases, API tests, data checks and browser automation.
+- `docs/` contains the plan, explanations and research report.
 
-Run `python -m uvicorn backend.app:app` and open http://127.0.0.1:8000/docs.
-GET /api/health checks availability. POST /api/solve accepts e.g.
-`{"rows":5,"cols":5,"start":[0,2],"algorithm":"rwb","record":true}`.
-For /api/compare replace algorithm with algorithms, a list of distinct keys.
-Each solver has a 1 s default deadline and 10,000-node cap. The API accepts
-up to 24×24, three seconds, one million nodes and 10,000 events per solver.
-Recording adds overhead. Benchmarks omit it. A truncated event list is a
-prefix only and leaves the final status, path and metrics available.
+## Limits and next steps
 
-Open http://127.0.0.1:8000/ after launching the API. The initial solution
-is paused. Pick a square, set the strategy and press Run search. Search
-steps shows candidate degrees, branches and undos. The slider and arrows
-work in either mode. To run the optional browser check with Google Chrome
-installed, use `python -m pip install -e '.[browser]'` then
-`python tests/browser_check.py` with local port 18764 free.
+The study covers open tours on ten boards with one CPU and five random
+seeds in the tie experiment. Starts on the same board are related.
+The findings depend on shape and budget. Useful extensions include
+retaining two degree groups, testing static versus per-step tie orders
+and investigating which board properties predict restricted failure.
 
-Compare runs all four strategies on the current board. Change the selection
-and rerun to compare a subset. Choose an algorithm name for individual
-playback and the reason it stopped. Side by side synchronizes two recordings
-by event index, which differs from elapsed time and node count.
+## Milestones
+
+- [x] 0. Repository setup and research plan
+- [x] 1. Board and independent validator
+- [x] 2. Baseline DFS and metrics
+- [x] 3. Greedy Warnsdorff
+- [x] 4. Restricted Warnsdorff backtracking
+- [x] 5. Full heuristic DFS
+- [x] 6. Rectangular boards
+- [x] 7. Benchmark CLI
+- [x] 8. Experiments and figures
+- [x] 9. FastAPI and bounded events
+- [x] 10. Interactive playback
+- [x] 11. Strategy comparison
+- [x] 12. Report and learning notes
+- [ ] 13. Final quality assurance

@@ -1,37 +1,49 @@
 # Knight’s Tour
 
-How does restricting backtracking to moves tied for the smallest onward
-degree affect search effort and success? This Python project compares
-four ways to find an open knight’s tour, a path that visits every square
-exactly once by legal knight moves. It includes a local interactive
-visualizer and a reproducible study across square and rectangular boards.
+**Restricted Warnsdorff Backtracking (RWB) ranked first for success rate
+in the main benchmark.** With a limit of 10,000 node visits per search,
+it solved **352 of 458 starts (76.9%)** across ten boards. That was
+**37 more starts (+8.1 percentage points)** than the runner-up, full
+Warnsdorff-guided DFS.
+
+An open knight’s tour visits every square exactly once by legal knight
+moves. This project asks how much it helps to backtrack only among moves
+tied for the fewest onward options.
 
 [Research report](docs/research_report.md) · [Learning notes](docs/learning_notes.md) ·
 [Research plan](docs/research_plan.md) · [Data and figures](results/README.md)
 
-![A paused validated tour in the visualizer](docs/visualizer.png)
+## Main benchmark · 10,000 node visits per search
 
-## What changed when backtracking was restricted?
+| Strategy | Solved / 458 | Success rate | Median visits | Median ms | Complete without limits |
+|---|---:|---:|---:|---:|---|
+| **Restricted Warnsdorff** (`rwb`) | **352** | **76.9%** | 100 | 0.371 | No |
+| Full Warnsdorff DFS (`full`) | 315 | 68.8% | 100 | 0.449 | Yes |
+| Greedy Warnsdorff (`greedy`) | 282 | 61.6% | 42 | 0.164 | No |
+| Fixed-order DFS (`dfs`) | 16 | 3.5% | 10,000 | 17.107 | Yes |
 
-At 10,000 visits per search, restricted backtracking recovered 70 of 176
-greedy failures. It found 41 tours that full ordered DFS missed within the
-cap, and missed four that full DFS found. On the 311 shared successes
-they both visited a median of 64 nodes.
+Each strategy ran from the [same 458 starts](results/overall.csv).
+Only independently validated tours counted as successes. Medians include
+failed searches. Greedy had the lowest median runtime.
 
-| Key | Policy | Complete without limits | Solved / 458 | Median visits | Median ms |
-|---|---|---|---:|---:|---:|
-| dfs | Try all moves in fixed order | Yes | 16 | 10,000 | 17.107 |
-| greedy | Take the first minimum, never undo | No | 282 | 42 | 0.164 |
-| rwb | Backtrack only among tied minima | No | 352 | 100 | 0.371 |
-| full | Try all moves in ascending degree order | Yes | 315 | 100 | 0.449 |
+![RWB led the ten-board benchmark with 76.9% of starts solved](results/figures/success.png)
 
-The [main comparison](results/overall.csv) includes failures. The figures
-below use different samples. The budget sweep holds 173 starts fixed
-across three caps. Full DFS overtakes restricted search on that subset.
-Only complete exhaustion by dfs or full proves impossibility.
+### Where did the lead come from?
 
-![Success across ten boards](results/figures/success.png)
-![Budget sweep on five boards](results/figures/budgets.png)
+RWB recovered 70 of 176 greedy failures. Against full DFS, [41 starts
+were solved only by RWB and four only by full DFS](results/rwb_full.csv).
+The [3×12, 4×9 and 4×16 boards](results/boards.csv) accounted for 35
+of the 37 additional starts solved overall.
+
+### When did full search do better?
+
+On the [five-board subset](results/budgets.csv), full DFS solved 144 of
+173 starts at the same 10,000-visit cap, one more than RWB. At 100,000
+visits it solved 147 while RWB stayed at 143. RWB can discard every
+valid tour from a start. Only exhaustive failure by `dfs` or `full`
+proves that no tour exists.
+
+![Success at three budgets on the same 173 starts](results/figures/budgets.png)
 
 ## Install on Fedora Linux
 
@@ -68,6 +80,8 @@ from (0,3), RWB exhausts all its options but full DFS finds a tour.
 See the [algorithm and metric definitions](docs/algorithms.md).
 
 ## Launch the visualizer
+
+![A paused validated tour in the visualizer](docs/visualizer.png)
 
 ```bash
 python -m uvicorn backend.app:app

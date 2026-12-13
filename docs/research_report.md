@@ -4,10 +4,12 @@
 ### Abstract
 
 Can a solver spend its backtracking budget more effectively by trying only
-moves tied for the smallest onward degree? Across ten boards and 458
-specified starts, restricted Warnsdorff backtracking (RWB) found 352 tours
-within 10,000 visits. Greedy search found 282, full degree-ordered DFS 315
-and fixed-order DFS 16. The advantage depended on the board mix and cap.
+moves tied for the smallest onward degree? Restricted Warnsdorff backtracking
+(RWB) achieved the highest success rate of the four strategies in the main
+benchmark. With 10,000 visits per search across ten boards, RWB solved
+352 of 458 starts (76.9%), ahead of full degree-ordered DFS by 37 starts
+(8.1 percentage points). Greedy search solved 282 and fixed-order DFS 16.
+The advantage depended on the board mix and cap.
 On five boards, full search overtook RWB as the allowance increased. A
 3×8 counterexample shows precisely how the restriction can remove every
 solution. The data support a trade-off between early success and completeness.
@@ -186,7 +188,10 @@ At area 36, RWB solved all starts on 3×12 and 6×6 but only 18/36 on
 4×9. Full solved 26, 36 and 9 respectively. At area 64, RWB solved
 30/64 on 4×16 and 64/64 on 8×8. Greedy solved 14 and 61. The pattern
 depends on dimensions and policy. A simple rule that narrower boards are
-always harder fails even within area 36. See [board results](../results/boards.csv).
+always harder fails even within area 36. The [board results](../results/boards.csv)
+also show how concentrated RWB’s overall lead was. Its margins over full
+DFS on 3×12, 4×9 and 4×16 were 10, 9 and 16 starts respectively. Together
+these boards contributed 35 of the 37 additional successes.
 
 ![Median runtimes by shape](../results/figures/runtime.png)
 

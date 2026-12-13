@@ -193,7 +193,13 @@ always harder fails even within area 36. See [board results](../results/boards.c
 #### D. Restricted versus full backtracking
 
 RWB recovered [70 of 176 greedy failures](../results/greedy_rwb.csv)
-and retained every greedy success. In the [paired comparison](../results/rwb_full.csv)
+and retained every greedy success. Across the 458 distinct RWB runs,
+the solver discarded 396,489 of 1,019,441 generated candidates and
+entered 107,307 alternative tied branches. Those totals weight long
+searches heavily. The median start had 18 ties and required no alternative
+branch. The median of per-start mean retained set sizes was 1.22.
+
+In the [paired comparison](../results/rwb_full.csv)
 311 starts yielded two solutions, 41 only RWB, four only full and 102
 neither. All four full-only successes were on 3×8. Across all attempts
 RWB used fewer visits on 135 starts, the same count on 320 and more on

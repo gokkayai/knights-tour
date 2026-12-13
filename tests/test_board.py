@@ -45,3 +45,8 @@ def test_validation():
     assert not valid_tour(3, (0, 0), [(0, 0), (1, 2)] * 4 + [(0, 0)])
     assert knight_move((1, 2), (0, 0))
     assert not knight_move((0, 0), (1, 1))
+
+
+def test_invalid_start_types_cannot_alias_zero():
+    for start in [(0.0, 0), (False, 0)]:
+        assert not valid_tour(1, start, [(0, 0)])

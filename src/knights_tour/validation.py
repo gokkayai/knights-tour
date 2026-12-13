@@ -12,6 +12,7 @@ def knight_move(a: Square, b: Square) -> bool:
 def valid_tour(rows: int, start: Square, path: Sequence[Square], *, cols: int | None = None) -> bool:
     cols = rows if cols is None else cols
     if (any(type(n) is not int or n < 1 for n in (rows, cols))
+            or not isinstance(start, tuple) or any(type(i) is not int for i in start)
             or len(path) != rows * cols or path[0] != start):
         return False
     for s in path:

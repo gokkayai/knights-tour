@@ -162,4 +162,4 @@ and investigating which board properties predict restricted failure.
 - [x] 10. Interactive playback
 - [x] 11. Strategy comparison
 - [x] 12. Report and learning notes
-- [ ] 13. Final quality assurance
+- [x] 13. Final quality assurance

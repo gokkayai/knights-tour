@@ -14,7 +14,7 @@ From the repository root with Python 3.11 or newer, run
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e '.[test,analysis]'
+python -m pip install -e '.[test,analysis,web]'
 python -m pytest -q
 ```
 
@@ -29,7 +29,7 @@ python -m pytest -q
 - [x] 6. Rectangular boards
 - [x] 7. Benchmark CLI
 - [x] 8. Experiments and figures
-- [ ] 9. FastAPI and bounded events
+- [x] 9. FastAPI and bounded events
 - [ ] 10. Interactive playback
 - [ ] 11. Strategy comparison
 - [ ] 12. Report and learning notes
@@ -54,9 +54,20 @@ run means there was no certificate. See [metric definitions](docs/algorithms.md)
 
 ## Reproducing the study
 
-Install with `python -m pip install -e '.[test,analysis]'` for the full suite.
+Install with `python -m pip install -e '.[test,analysis,web]'` for the full suite.
 Run `python -m experiments.study` then `python -m experiments.analyze`.
 Fresh outputs go to runs/study. See the [archived measurements](results/README.md).
 At 10,000 visits restricted search solved 352/458 starts and full ordered
 search solved 315/458. On the five-board sweep, full search overtook
 restricted search as the cap increased.
+
+## Local API
+
+Run `python -m uvicorn backend.app:app` and open http://127.0.0.1:8000/docs.
+GET /api/health checks availability. POST /api/solve accepts e.g.
+`{"rows":5,"cols":5,"start":[0,2],"algorithm":"rwb","record":true}`.
+For /api/compare replace algorithm with algorithms, a list of distinct keys.
+Each solver has a 1 s default deadline and 10,000-node cap. The API accepts
+up to 24×24, three seconds, one million nodes and 10,000 events per solver.
+Recording adds overhead. Benchmarks omit it. A truncated event list is a
+prefix only and leaves the final status, path and metrics available.

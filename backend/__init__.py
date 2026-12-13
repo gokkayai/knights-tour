@@ -1,0 +1,1 @@
+"""Local knight tour demonstration."""

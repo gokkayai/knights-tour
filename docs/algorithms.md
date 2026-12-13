@@ -67,3 +67,21 @@ fixed ties and a 20,000-node RWB cap on greedy failures found a recovery
 on 5×5 from (0,2). RWB solved in 40 visits with 15 undos. No restricted
 exhaustion on those screened greedy failures supplied a second counterexample.
 Revisit the question on narrow boards after generalization.
+
+## Full Warnsdorff-guided DFS
+
+Retain every scored child, ordered by increasing degree. The first path
+matches greedy for identical ties. After failure even a larger degree can
+be tried. Every legal simple path from the start is represented by successive
+choices. Trying every child recursively therefore finds any existing tour
+given enough time and nodes. Reordering cannot invalidate this argument.
+
+| Key | Order | Retained children | Backtracking | Complete without caps | Time upper bound | Space |
+|---|---|---|---|---|---|---|
+| dfs | Offset | All | All siblings | Yes | O(8^N) | O(N) |
+| greedy | Degree | First minimum | None | No | O(N) | O(N) |
+| rwb | Degree | Every minimum | Minimum ties | No | O(8^N) | O(N) |
+| full | Degree | All | All siblings | Yes | O(8^N) | O(N) |
+
+These are worst-case upper bounds for the implementations, with bounded
+degree. RWB may branch repeatedly even though it removes candidates.

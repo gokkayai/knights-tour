@@ -10,7 +10,7 @@ from ..metrics import Metrics, Result, Status
 from ..validation import valid_tour
 from .heuristics import greedy, ranked, restricted
 
-ALGORITHMS = ("dfs", "greedy", "rwb")
+ALGORITHMS = ("dfs", "greedy", "rwb", "full")
 
 
 def solve(rows: int, start: Square = (0, 0), *, algorithm: str = "dfs", seed: int | None = None,
@@ -77,6 +77,8 @@ def _search(board: Board, start: Square, metrics: Metrics,
                     candidates = greedy(scores)
                 elif algorithm == "rwb":
                     candidates = restricted(scores, metrics)
+                elif algorithm == "full":
+                    candidates = [s for _, s in scores]
             metrics.decisions += 1
             metrics.retained += len(candidates)
             metrics.branching += int(len(candidates) > 1)

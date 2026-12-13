@@ -27,10 +27,27 @@ python -m pytest -q
 - [x] 4. Restricted Warnsdorff backtracking
 - [x] 5. Full heuristic DFS
 - [x] 6. Rectangular boards
-- [ ] 7. Benchmark CLI
+- [x] 7. Benchmark CLI
 - [ ] 8. Experiments and figures
 - [ ] 9. FastAPI and bounded events
 - [ ] 10. Interactive playback
 - [ ] 11. Strategy comparison
 - [ ] 12. Report and learning notes
 - [ ] 13. Final quality assurance
+
+## Benchmark CLI
+
+Run `python -m experiments.benchmark` for two corner starts or use
+`--preset extended` for all starts on five square boards. For example,
+
+```bash
+python -m experiments.benchmark --boards 3x8 5x5 --starts 0,3 0,0 \
+  --algorithms greedy rwb full --nodes 1000 10000 --seeds 2 7 --reps 3 --out runs/sample
+```
+
+Replace --starts and its arguments with --all-starts for a full sweep.
+Omit --seeds for fixed ties. Add --seconds 0.02 to also stop at 20 ms per
+solver. The default cap is 1,000 visits. Output overwrites runs.csv and
+metadata.json in the selected directory. Each row is an attempt. Seeds
+are pairing labels for fixed-order DFS. A false valid flag on an unsuccessful
+run means there was no certificate. See [metric definitions](docs/algorithms.md).

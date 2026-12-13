@@ -23,7 +23,7 @@ python -m pytest -q
 - [x] 0. Repository setup and research plan
 - [x] 1. Board and independent validator
 - [x] 2. Baseline DFS and metrics
-- [ ] 3. Greedy Warnsdorff
+- [x] 3. Greedy Warnsdorff
 - [ ] 4. Restricted Warnsdorff backtracking
 - [ ] 5. Full heuristic DFS
 - [ ] 6. Rectangular boards

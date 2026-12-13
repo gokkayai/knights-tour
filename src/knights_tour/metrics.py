@@ -16,6 +16,7 @@ class Metrics:
     nodes: int = 0
     backtracks: int = 0
     candidates: int = 0
+    degree_evaluations: int = 0
     max_depth: int = 0
     elapsed_ns: int = 0
 

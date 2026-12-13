@@ -11,6 +11,7 @@ Each u in C has onward degree |N(u) ∩ U|. A complete walk without repeats
 is a Hamiltonian path. No final edge back to the start is required.
 The validator checks endpoints' move distances, bounds, length, start and
 uniqueness. N distinct in-bounds visits cover all N squares.
+
 ## DFS and measurement
 
 An explicit stack implements recursive DFS. Each frame resumes its iterator
@@ -35,3 +36,13 @@ For N squares, each path has at most N levels with at most eight choices
 per level. O(8^N) is a loose time bound. Visited squares usually reduce
 branching and finding a first solution can end traversal early. Adjacency,
 stack, path and visited set take O(N) space assuming constant-time set access.
+## Greedy Warnsdorff
+
+Score every candidate once (one degree evaluation), then take only the
+first minimum. Stable sorting preserves offset order. With an integer seed,
+a local pseudorandom shuffle before sorting randomizes only the relative
+order of equal scores in the result. Baseline DFS ignores the seed.
+Greedy stops at its first trap without undoing visits. Each of at most
+N steps scores and sorts at most eight moves, so time and space are O(N).
+A local minimum need not lead to a solution. Even equal degrees can lead
+to different outcomes, and greedy cannot revisit the decision.
